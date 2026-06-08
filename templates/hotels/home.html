@@ -1,0 +1,409 @@
+{% extends 'base/base.html' %}
+{% block title %}LuxeStay — Curated Luxury Hotels Worldwide{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* HERO */
+    .hero {
+        min-height: 92vh;
+        background: var(--obsidian);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    .hero-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1800&auto=format&fit=crop');
+        background-size: cover;
+        background-position: center;
+        opacity: 0.35;
+        filter: saturate(0.7);
+    }
+    .hero-gradient {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to bottom, rgba(13,13,13,0.3) 0%, rgba(13,13,13,0.6) 50%, rgba(13,13,13,0.9) 100%);
+    }
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        padding: 0 2rem;
+        max-width: 900px;
+        margin: 0 auto;
+        text-align: center;
+    }
+    .hero-eyebrow {
+        font-size: 0.7rem;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-weight: 500;
+        margin-bottom: 1.5rem;
+    }
+    .hero-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(3rem, 7vw, 6rem);
+        color: #fff;
+        font-weight: 300;
+        line-height: 1.1;
+        margin-bottom: 1.5rem;
+    }
+    .hero-title em {
+        color: var(--gold);
+        font-style: italic;
+    }
+    .hero-subtitle {
+        color: rgba(255,255,255,0.6);
+        font-size: 1rem;
+        max-width: 500px;
+        margin: 0 auto 2.5rem;
+        line-height: 1.8;
+        font-weight: 300;
+    }
+
+    /* SEARCH BOX */
+    .search-box {
+        background: rgba(255,255,255,0.97);
+        padding: 1.5rem 2rem;
+        max-width: 900px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 2;
+    }
+    .search-label {
+        font-size: 0.65rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        font-weight: 500;
+        display: block;
+        margin-bottom: 4px;
+    }
+    .search-divider {
+        width: 1px;
+        background: #e0e0e0;
+        align-self: stretch;
+        margin: 0.5rem 0;
+    }
+    .search-box .form-control {
+        border: none !important;
+        box-shadow: none !important;
+        font-size: 0.95rem;
+        padding: 0;
+    }
+    .search-box .form-control:focus { outline: none; }
+    .search-box-inner {
+        display: grid;
+        grid-template-columns: 2fr 1px 1fr 1px 1fr 1px 0.7fr auto;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    @media (max-width: 768px) {
+        .search-box-inner {
+            grid-template-columns: 1fr;
+        }
+        .search-divider { display: none; }
+    }
+
+    /* DESTINATIONS */
+    .dest-card {
+        position: relative;
+        height: 200px;
+        overflow: hidden;
+        cursor: pointer;
+    }
+    .dest-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    .dest-card:hover img { transform: scale(1.1); }
+    .dest-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 50%);
+    }
+    .dest-info {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 1rem;
+        color: #fff;
+    }
+    .dest-city {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.3rem;
+        font-weight: 400;
+        line-height: 1.2;
+    }
+    .dest-country {
+        font-size: 0.7rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        opacity: 0.7;
+    }
+
+    /* WHY US SECTION */
+    .feature-icon {
+        width: 60px;
+        height: 60px;
+        border: 1px solid var(--gold);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: var(--gold);
+        margin: 0 auto 1.5rem;
+    }
+
+    /* SCROLL REVEAL */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .revealed { opacity: 1; transform: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-gradient"></div>
+    <div class="container hero-content fade-up">
+        <p class="hero-eyebrow">The World's Most Exclusive Properties</p>
+        <h1 class="hero-title">Where Every Stay Becomes a <em>Memory</em></h1>
+        <p class="hero-subtitle">Discover curated luxury hotels and private resorts, seamlessly integrated with Booking.com's global inventory.</p>
+    </div>
+
+    <!-- Search -->
+    <div class="container fade-up-2" style="position:relative; z-index:2; padding: 0 1rem;">
+        <div class="search-box">
+            <form action="{% url 'search' %}" method="get">
+                <div class="search-box-inner">
+                    <div class="px-2">
+                        <span class="search-label"><i class="bi bi-geo-alt me-1"></i>Destination</span>
+                        <input type="text" name="city" class="form-control" placeholder="City or hotel name" value="">
+                    </div>
+                    <div class="search-divider"></div>
+                    <div class="px-2">
+                        <span class="search-label"><i class="bi bi-calendar me-1"></i>Check-in</span>
+                        <input type="date" name="checkin" class="form-control" value="{{ checkin_default }}">
+                    </div>
+                    <div class="search-divider"></div>
+                    <div class="px-2">
+                        <span class="search-label"><i class="bi bi-calendar-check me-1"></i>Check-out</span>
+                        <input type="date" name="checkout" class="form-control" value="{{ checkout_default }}">
+                    </div>
+                    <div class="search-divider"></div>
+                    <div class="px-2">
+                        <span class="search-label"><i class="bi bi-people me-1"></i>Guests</span>
+                        <select name="guests" class="form-control">
+                            {% for i in "12345678" %}
+                            <option value="{{ forloop.counter }}" {% if forloop.counter == 2 %}selected{% endif %}>{{ forloop.counter }} Guest{{ forloop.counter|pluralize }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="ps-2">
+                        <button type="submit" class="btn-gold w-100" style="padding: 0.85rem 2rem; font-size:0.8rem;">
+                            <i class="bi bi-search me-1"></i>Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- POPULAR DESTINATIONS -->
+<section class="py-5 bg-mist">
+    <div class="container">
+        <div class="text-center mb-4 reveal">
+            <p class="section-label">Explore the World</p>
+            <h2 style="font-size:2.5rem;">Popular Destinations</h2>
+        </div>
+        <div class="row g-3">
+            {% for dest in popular_destinations %}
+            <div class="col-6 col-md-4 col-lg-2 reveal" style="transition-delay: {{ forloop.counter0 }}00ms">
+                <a href="{% url 'search' %}?city={{ dest.name }}" style="text-decoration:none;">
+                    <div class="dest-card">
+                        <img src="{{ dest.img }}" alt="{{ dest.name }}">
+                        <div class="dest-overlay"></div>
+                        <div class="dest-info">
+                            <div class="dest-city">{{ dest.name }}</div>
+                            <div class="dest-country">{{ dest.country }}</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- FEATURED HOTELS -->
+{% if featured_hotels %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div class="reveal">
+                <p class="section-label">Hand-Picked</p>
+                <h2 style="font-size:2.5rem; margin-bottom:0;">Featured Properties</h2>
+            </div>
+            <a href="{% url 'search' %}" class="btn-outline-gold reveal">View All</a>
+        </div>
+        <div class="row g-4">
+            {% for hotel in featured_hotels %}
+            <div class="col-md-6 col-lg-4 reveal">
+                <a href="{% url 'hotel_detail' hotel.slug %}" style="text-decoration:none; color:inherit;">
+                    <div class="hotel-card h-100">
+                        <div style="position:relative; overflow:hidden;">
+                            <img src="{{ hotel.image_url }}" class="hotel-card-img" alt="{{ hotel.name }}" onerror="this.src='https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800'">
+                            <span class="hotel-card-source">
+                                {% if hotel.source == 'booking_com' %}<i class="bi bi-bookmark-fill me-1"></i>Booking.com{% else %}<i class="bi bi-star-fill me-1"></i>Direct{% endif %}
+                            </span>
+                        </div>
+                        <div class="p-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <div class="stars-gold mb-1">
+                                        {% for _ in hotel.star_range %}<i class="bi bi-star-fill"></i>{% endfor %}
+                                    </div>
+                                    <h5 style="font-family:'Cormorant Garamond',serif; font-size:1.2rem; margin-bottom:2px;">{{ hotel.name }}</h5>
+                                    <small style="color:var(--text-muted);"><i class="bi bi-geo-alt me-1"></i>{{ hotel.city }}, {{ hotel.country }}</small>
+                                </div>
+                                <div class="rating-badge text-center">
+                                    <div style="font-size:1.1rem;">{{ hotel.rating }}</div>
+                                </div>
+                            </div>
+                            <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:1rem; line-height:1.6;">
+                                {{ hotel.short_description|default:hotel.description|truncatechars:80 }}
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center pt-2" style="border-top: 1px solid var(--border);">
+                                <div>
+                                    <small style="color:var(--text-muted); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em;">From</small>
+                                    <div class="price-display">
+                                        <span class="currency">{{ hotel.currency }}</span>{{ hotel.base_price|floatformat:0 }}
+                                    </div>
+                                    <small style="color:var(--text-muted);">per night</small>
+                                </div>
+                                <button class="btn-gold">View <i class="bi bi-arrow-right ms-1"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ALL HOTELS -->
+{% if all_hotels %}
+<section class="py-5 bg-mist">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <p class="section-label">Discover More</p>
+                <h2 style="font-size:2.5rem; margin-bottom:0;">All Properties</h2>
+            </div>
+        </div>
+        <div class="row g-3">
+            {% for hotel in all_hotels %}
+            <div class="col-md-6 col-lg-3">
+                <a href="{% url 'hotel_detail' hotel.slug %}" style="text-decoration:none; color:inherit;">
+                    <div class="hotel-card h-100">
+                        <div style="overflow:hidden; height:170px;">
+                            <img src="{{ hotel.image_url }}" class="hotel-card-img" style="height:170px;" alt="{{ hotel.name }}" onerror="this.src='https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=600'">
+                        </div>
+                        <div class="p-3">
+                            <div class="stars-gold mb-1">{% for _ in hotel.star_range %}<i class="bi bi-star-fill"></i>{% endfor %}</div>
+                            <h6 style="font-family:'Cormorant Garamond',serif; font-size:1.1rem;">{{ hotel.name }}</h6>
+                            <small style="color:var(--text-muted);"><i class="bi bi-geo-alt me-1"></i>{{ hotel.city }}</small>
+                            <div class="d-flex justify-content-between align-items-center mt-2 pt-2" style="border-top:1px solid var(--border);">
+                                <div>
+                                    <div style="font-family:'Cormorant Garamond',serif; font-size:1.3rem;">{{ hotel.currency }} {{ hotel.base_price|floatformat:0 }}</div>
+                                    <small style="color:var(--text-muted);">per night</small>
+                                </div>
+                                <span class="rating-badge" style="font-size:0.9rem; padding:2px 7px;">{{ hotel.rating }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'search' %}" class="btn-gold" style="padding: 0.8rem 3rem;">Explore All Hotels</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- WHY LUXESTAY -->
+<section class="py-5" style="background: var(--obsidian); color:#fff;">
+    <div class="container">
+        <div class="text-center mb-5 reveal">
+            <p class="section-label">Why LuxeStay</p>
+            <h2 style="font-size:2.5rem; color:#fff;">The LuxeStay Promise</h2>
+        </div>
+        <div class="row g-4 text-center">
+            <div class="col-md-3 reveal">
+                <div class="feature-icon"><i class="bi bi-award"></i></div>
+                <h5 style="font-family:'Cormorant Garamond',serif; font-size:1.3rem; margin-bottom:0.5rem;">Curated Selection</h5>
+                <p style="font-size:0.85rem; opacity:0.6; line-height:1.8;">Every property is personally vetted for quality, service, and unique character.</p>
+            </div>
+            <div class="col-md-3 reveal" style="transition-delay:100ms">
+                <div class="feature-icon"><i class="bi bi-bookmark-star"></i></div>
+                <h5 style="font-family:'Cormorant Garamond',serif; font-size:1.3rem; margin-bottom:0.5rem;">Booking.com Integrated</h5>
+                <p style="font-size:0.85rem; opacity:0.6; line-height:1.8;">Access millions of properties worldwide with real-time availability and pricing.</p>
+            </div>
+            <div class="col-md-3 reveal" style="transition-delay:200ms">
+                <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+                <h5 style="font-family:'Cormorant Garamond',serif; font-size:1.3rem; margin-bottom:0.5rem;">Secure Booking</h5>
+                <p style="font-size:0.85rem; opacity:0.6; line-height:1.8;">Bank-level encryption protects every transaction. Book with complete confidence.</p>
+            </div>
+            <div class="col-md-3 reveal" style="transition-delay:300ms">
+                <div class="feature-icon"><i class="bi bi-star"></i></div>
+                <h5 style="font-family:'Cormorant Garamond',serif; font-size:1.3rem; margin-bottom:0.5rem;">Loyalty Rewards</h5>
+                <p style="font-size:0.85rem; opacity:0.6; line-height:1.8;">Earn points on every booking. Redeem for upgrades, complimentary nights, and more.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+{% if not user.is_authenticated %}
+<section class="py-5 text-center" style="background: linear-gradient(135deg, var(--gold-dark), var(--gold));">
+    <div class="container reveal">
+        <h2 style="font-family:'Cormorant Garamond',serif; font-size:2.5rem; color:var(--obsidian); margin-bottom:1rem;">
+            Begin Your Journey
+        </h2>
+        <p style="color:rgba(0,0,0,0.6); margin-bottom:2rem; font-size:1rem;">
+            Join thousands of travellers who trust LuxeStay for unforgettable experiences.
+        </p>
+        <a href="{% url 'register' %}" class="btn-gold" style="background:var(--obsidian); color:var(--gold); padding:1rem 3rem; font-size:0.85rem;">
+            Create Free Account
+        </a>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('revealed'); }
+    });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+{% endblock %}

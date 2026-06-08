@@ -1,0 +1,56 @@
+{% extends 'base/base.html' %}
+{% block title %}Create Account — LuxeStay{% endblock %}
+{% block content %}
+<div style="min-height:80vh; display:flex; align-items:center; background:var(--mist); padding:2rem 0;">
+    <div class="container">
+        <div class="row justify-content-center"><div class="col-md-6">
+            <div style="background:#fff; border:1px solid var(--border); padding:2.5rem;">
+                <div class="text-center mb-4">
+                    <a href="{% url 'home' %}" style="font-family:'Cormorant Garamond',serif; font-size:2rem; color:var(--gold); text-decoration:none;">LuxeStay</a>
+                    <p style="color:var(--text-muted); font-size:0.85rem; margin-top:0.5rem;">Create your account</p>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">First Name</label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}<div class="text-danger" style="font-size:0.8rem;">{{ form.first_name.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Last Name</label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}<div class="text-danger" style="font-size:0.8rem;">{{ form.last_name.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Email Address</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}<div class="text-danger" style="font-size:0.8rem;">{{ form.email.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Phone (optional)</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Password</label>
+                            {{ form.password1 }}
+                            {% if form.password1.errors %}<div class="text-danger" style="font-size:0.8rem;">{{ form.password1.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Confirm Password</label>
+                            {{ form.password2 }}
+                            {% if form.password2.errors %}<div class="text-danger" style="font-size:0.8rem;">{{ form.password2.errors }}</div>{% endif %}
+                        </div>
+                    </div>
+                    {% if form.non_field_errors %}<div class="alert alert-danger mt-3">{{ form.non_field_errors }}</div>{% endif %}
+                    <button type="submit" class="btn-gold w-100 mt-3" style="padding:0.85rem;">Create Account</button>
+                </form>
+                <hr class="divider-gold">
+                <p class="text-center" style="font-size:0.85rem; color:var(--text-muted);">
+                    Already have an account? <a href="{% url 'login' %}" style="color:var(--gold);">Sign in</a>
+                </p>
+            </div>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

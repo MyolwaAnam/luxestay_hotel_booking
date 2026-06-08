@@ -1,0 +1,35 @@
+{% extends 'base/base.html' %}
+{% block title %}Sign In — LuxeStay{% endblock %}
+{% block content %}
+<div style="min-height:80vh; display:flex; align-items:center; background:var(--mist);">
+    <div class="container">
+        <div class="row justify-content-center"><div class="col-md-5">
+            <div style="background:#fff; border:1px solid var(--border); padding:2.5rem;">
+                <div class="text-center mb-4">
+                    <a href="{% url 'home' %}" style="font-family:'Cormorant Garamond',serif; font-size:2rem; color:var(--gold); text-decoration:none; letter-spacing:0.1em;">LuxeStay</a>
+                    <p style="color:var(--text-muted); font-size:0.85rem; margin-top:0.5rem;">Welcome back</p>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Email</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}<div class="text-danger" style="font-size:0.8rem;">{{ form.username.errors }}</div>{% endif %}
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Password</label>
+                        {{ form.password }}
+                        {% if form.password.errors %}<div class="text-danger" style="font-size:0.8rem;">{{ form.password.errors }}</div>{% endif %}
+                    </div>
+                    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                    <button type="submit" class="btn-gold w-100" style="padding:0.85rem;">Sign In</button>
+                </form>
+                <hr class="divider-gold">
+                <p class="text-center" style="font-size:0.85rem; color:var(--text-muted);">
+                    Don't have an account? <a href="{% url 'register' %}" style="color:var(--gold);">Join free</a>
+                </p>
+            </div>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

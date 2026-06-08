@@ -1,0 +1,299 @@
+{% extends 'base/base.html' %}
+{% block title %}Search Results — LuxeStay{% endblock %}
+
+{% block extra_css %}
+<style>
+.filter-sidebar {
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    position: sticky;
+    top: 80px;
+}
+.filter-title {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+}
+.sort-bar {
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+.sort-btn {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    padding: 0.25rem 0;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+}
+.sort-btn.active, .sort-btn:hover {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+}
+.star-filter {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+.star-chip {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid #ddd;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: none;
+    border-radius: 0;
+    color: var(--charcoal);
+}
+.star-chip.active, .star-chip:hover {
+    border-color: var(--gold);
+    background: var(--gold);
+    color: var(--obsidian);
+}
+.results-count {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+}
+.source-badge {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    font-weight: 500;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+    <div class="container">
+        <p class="section-label mb-2">Search Results</p>
+        <h1 style="font-size:2.5rem; color:#fff; margin-bottom:0.5rem;">
+            {% if city %}Hotels in {{ city }}{% else %}All Hotels{% endif %}
+        </h1>
+        {% if checkin and checkout %}
+        <p style="color:rgba(255,255,255,0.6); font-size:0.9rem;">
+            {{ checkin }} → {{ checkout }} &nbsp;·&nbsp; {{ guests }} Guest{{ guests|pluralize }}
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- SEARCH REFINEMENT BAR -->
+<div style="background: var(--obsidian); border-bottom: 1px solid var(--border);">
+    <div class="container">
+        <form method="get" action="{% url 'search' %}">
+            <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 0.7fr 0.5fr; gap:0; border-right: 1px solid rgba(255,255,255,0.1);">
+                <div style="padding: 0.75rem 1rem; border-right: 1px solid rgba(255,255,255,0.1);">
+                    <small style="color:var(--gold); font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase;">Destination</small>
+                    <input type="text" name="city" value="{{ city }}" class="form-control" style="background:transparent; border:none; color:#fff; padding:0; font-size:0.95rem;">
+                </div>
+                <div style="padding: 0.75rem 1rem; border-right: 1px solid rgba(255,255,255,0.1);">
+                    <small style="color:var(--gold); font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase;">Check-in</small>
+                    <input type="date" name="checkin" value="{{ checkin }}" class="form-control" style="background:transparent; border:none; color:#fff; padding:0; font-size:0.9rem;">
+                </div>
+                <div style="padding: 0.75rem 1rem; border-right: 1px solid rgba(255,255,255,0.1);">
+                    <small style="color:var(--gold); font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase;">Check-out</small>
+                    <input type="date" name="checkout" value="{{ checkout }}" class="form-control" style="background:transparent; border:none; color:#fff; padding:0; font-size:0.9rem;">
+                </div>
+                <div style="padding: 0.75rem 1rem; border-right: 1px solid rgba(255,255,255,0.1);">
+                    <small style="color:var(--gold); font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase;">Guests</small>
+                    <input type="number" name="guests" value="{{ guests }}" min="1" max="20" class="form-control" style="background:transparent; border:none; color:#fff; padding:0; font-size:0.9rem;">
+                </div>
+                <div style="padding: 0.5rem 1rem; display:flex; align-items:center;">
+                    <button type="submit" class="btn-gold w-100"><i class="bi bi-search"></i></button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row g-4">
+
+        <!-- FILTERS SIDEBAR -->
+        <div class="col-lg-3">
+            <div class="filter-sidebar">
+                <form method="get" action="{% url 'search' %}">
+                    <input type="hidden" name="city" value="{{ city }}">
+                    <input type="hidden" name="checkin" value="{{ checkin }}">
+                    <input type="hidden" name="checkout" value="{{ checkout }}">
+                    <input type="hidden" name="guests" value="{{ guests }}">
+
+                    <p class="filter-title"><i class="bi bi-funnel me-1"></i>Filters</p>
+
+                    <div class="mb-3">
+                        <label class="filter-title">Star Rating</label>
+                        <div class="star-filter">
+                            {% for s in "12345" %}
+                            <button type="submit" name="stars" value="{{ forloop.counter }}" class="star-chip {% if stars_filter == forloop.counter|stringformat:'s' %}active{% endif %}">
+                                {{ forloop.counter }}★
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="filter-title">Price Range (per night)</label>
+                        <div class="d-flex gap-2">
+                            <input type="number" name="min_price" placeholder="Min" class="form-control form-control-sm" style="width:80px;">
+                            <input type="number" name="max_price" placeholder="Max" class="form-control form-control-sm" style="width:80px;">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="filter-title">Source</label>
+                        <div>
+                            <label class="d-flex align-items-center gap-2 mb-2" style="cursor:pointer; font-size:0.85rem;">
+                                <input type="radio" name="source" value="all" {% if not request.GET.source or request.GET.source == 'all' %}checked{% endif %}> All Sources
+                            </label>
+                            <label class="d-flex align-items-center gap-2 mb-2" style="cursor:pointer; font-size:0.85rem;">
+                                <input type="radio" name="source" value="booking_com" {% if request.GET.source == 'booking_com' %}checked{% endif %}> Booking.com Only
+                            </label>
+                            <label class="d-flex align-items-center gap-2" style="cursor:pointer; font-size:0.85rem;">
+                                <input type="radio" name="source" value="local" {% if request.GET.source == 'local' %}checked{% endif %}> Direct Only
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-gold w-100">Apply Filters</button>
+                    <a href="{% url 'search' %}?city={{ city }}" class="btn-outline-gold w-100 mt-2 text-center" style="display:block; padding:0.6rem; font-size:0.75rem; text-decoration:none;">Clear Filters</a>
+                </form>
+            </div>
+        </div>
+
+        <!-- RESULTS -->
+        <div class="col-lg-9">
+
+            <!-- Sort bar -->
+            <div class="sort-bar">
+                <span style="font-size:0.8rem; color:var(--text-muted);">{{ total_results }} properties found</span>
+                <div class="ms-auto d-flex gap-3 align-items-center">
+                    <span style="font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Sort:</span>
+                    <a href="?city={{ city }}&checkin={{ checkin }}&checkout={{ checkout }}&guests={{ guests }}&sort_by=recommended" class="sort-btn {% if sort_by == 'recommended' or not sort_by %}active{% endif %}">Recommended</a>
+                    <a href="?city={{ city }}&checkin={{ checkin }}&checkout={{ checkout }}&guests={{ guests }}&sort_by=price_low" class="sort-btn {% if sort_by == 'price_low' %}active{% endif %}">Price ↑</a>
+                    <a href="?city={{ city }}&checkin={{ checkin }}&checkout={{ checkout }}&guests={{ guests }}&sort_by=price_high" class="sort-btn {% if sort_by == 'price_high' %}active{% endif %}">Price ↓</a>
+                    <a href="?city={{ city }}&checkin={{ checkin }}&checkout={{ checkout }}&guests={{ guests }}&sort_by=rating" class="sort-btn {% if sort_by == 'rating' %}active{% endif %}">Rating</a>
+                </div>
+            </div>
+
+            <!-- Local hotels -->
+            {% for hotel in local_hotels %}
+            <div class="hotel-card mb-3 d-flex" style="max-width:100%;">
+                <div style="width:280px; min-width:280px; overflow:hidden;">
+                    <a href="{% url 'hotel_detail' hotel.slug %}">
+                        <img src="{{ hotel.image_url }}" style="width:100%; height:200px; object-fit:cover; transition:transform 0.5s;" class="hotel-card-img" alt="{{ hotel.name }}" onerror="this.src='https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=600'">
+                    </a>
+                </div>
+                <div class="p-3 flex-grow-1 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <div class="stars-gold">{% for _ in hotel.star_range %}<i class="bi bi-star-fill"></i>{% endfor %}</div>
+                                    {% if hotel.source == 'booking_com' %}
+                                    <span class="source-badge" style="background:var(--obsidian); color:var(--gold);">Booking.com</span>
+                                    {% else %}
+                                    <span class="source-badge" style="background:#f0faf4; color:#28a745;">Direct</span>
+                                    {% endif %}
+                                </div>
+                                <h5 style="font-family:'Cormorant Garamond',serif; font-size:1.3rem; margin-bottom:0.25rem;">
+                                    <a href="{% url 'hotel_detail' hotel.slug %}" style="text-decoration:none; color:inherit;">{{ hotel.name }}</a>
+                                </h5>
+                                <small style="color:var(--text-muted);"><i class="bi bi-geo-alt me-1"></i>{{ hotel.address }}, {{ hotel.city }}, {{ hotel.country }}</small>
+                            </div>
+                            <div class="text-end">
+                                <div class="rating-badge">{{ hotel.rating }}</div>
+                                <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">{{ hotel.rating_label }}</div>
+                                <div style="font-size:0.7rem; color:var(--text-muted);">{{ hotel.review_count }} reviews</div>
+                            </div>
+                        </div>
+                        <p style="font-size:0.83rem; color:var(--text-muted); margin-top:0.75rem; line-height:1.6;">
+                            {{ hotel.description|truncatechars:150 }}
+                        </p>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2" style="border-top:1px solid var(--border);">
+                        <div>
+                            <small style="color:var(--text-muted);">From</small>
+                            <div class="price-display">{{ hotel.currency }} {{ hotel.base_price|floatformat:0 }}</div>
+                            <small style="color:var(--text-muted);">per night</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'hotel_detail' hotel.slug %}" class="btn-outline-gold">Details</a>
+                            <a href="{% url 'create_booking' hotel.slug %}?checkin={{ checkin }}&checkout={{ checkout }}&guests={{ guests }}" class="btn-gold">Book Now</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            {% if not extra_bk_hotels %}
+            <div class="text-center py-5">
+                <i class="bi bi-search" style="font-size:3rem; color:var(--gold); opacity:0.5;"></i>
+                <h4 style="font-family:'Cormorant Garamond',serif; margin-top:1rem;">No hotels found</h4>
+                <p style="color:var(--text-muted);">Try a different destination or adjust your filters</p>
+                <a href="{% url 'home' %}" class="btn-gold mt-2">Back to Home</a>
+            </div>
+            {% endif %}
+            {% endfor %}
+
+            <!-- Extra Booking.com hotels not in local DB -->
+            {% for bk in extra_bk_hotels %}
+            <div class="hotel-card mb-3" style="border-left: 3px solid var(--gold);">
+                <div class="d-flex">
+                    <div style="width:280px; min-width:280px; overflow:hidden;">
+                        <img src="{{ bk.main_image_url }}" style="width:100%; height:200px; object-fit:cover;" alt="{{ bk.name }}" onerror="this.src='https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=600'">
+                    </div>
+                    <div class="p-3 flex-grow-1 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <span class="source-badge" style="background:var(--obsidian); color:var(--gold);">
+                                        <i class="bi bi-bookmark-fill me-1"></i>Booking.com
+                                    </span>
+                                    <h5 style="font-family:'Cormorant Garamond',serif; font-size:1.3rem; margin:0.5rem 0 0.25rem;">{{ bk.name }}</h5>
+                                    <small style="color:var(--text-muted);"><i class="bi bi-geo-alt me-1"></i>{{ bk.city }}, {{ bk.country }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <div class="rating-badge">{{ bk.rating }}</div>
+                                    <div style="font-size:0.7rem; color:var(--text-muted); margin-top:2px;">{{ bk.review_count }} reviews</div>
+                                </div>
+                            </div>
+                            <p style="font-size:0.83rem; color:var(--text-muted); margin-top:0.75rem; line-height:1.6;">
+                                {{ bk.description|truncatechars:150 }}
+                            </p>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center pt-2" style="border-top:1px solid var(--border);">
+                            <div>
+                                <small style="color:var(--text-muted);">From</small>
+                                <div class="price-display">{{ bk.currency }} {{ bk.base_price|floatformat:0 }}</div>
+                                <small style="color:var(--text-muted);">per night</small>
+                            </div>
+                            <a href="{{ bk.booking_com_url }}" target="_blank" class="btn-gold">
+                                Book on Booking.com <i class="bi bi-box-arrow-up-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

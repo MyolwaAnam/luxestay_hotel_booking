@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LuxeStay — Curated Luxury Hotels{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        :root {
+            --gold: #C9A96E;
+            --gold-light: #E8D5A3;
+            --gold-dark: #9A7A45;
+            --obsidian: #0D0D0D;
+            --charcoal: #1A1A1A;
+            --slate: #2C2C2C;
+            --mist: #F5F3EF;
+            --cream: #FAF8F4;
+            --text-muted: #888;
+            --border: rgba(201,169,110,0.2);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Jost', sans-serif;
+            background: var(--cream);
+            color: var(--charcoal);
+            font-weight: 300;
+        }
+
+        h1, h2, h3, .display-font {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 400;
+        }
+
+        /* NAVBAR */
+        .navbar-luxe {
+            background: var(--obsidian);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar-luxe .brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.6rem;
+            font-weight: 500;
+            color: var(--gold);
+            letter-spacing: 0.08em;
+            text-decoration: none;
+        }
+
+        .navbar-luxe .brand span {
+            color: #fff;
+            font-weight: 300;
+        }
+
+        .nav-link-luxe {
+            color: rgba(255,255,255,0.7) !important;
+            font-size: 0.8rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 400;
+            padding: 0.5rem 1rem !important;
+            transition: color 0.2s;
+        }
+        .nav-link-luxe:hover { color: var(--gold) !important; }
+
+        .btn-gold {
+            background: var(--gold);
+            color: var(--obsidian);
+            border: none;
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            font-weight: 500;
+            font-family: 'Jost', sans-serif;
+            padding: 0.6rem 1.5rem;
+            transition: all 0.3s;
+            border-radius: 0;
+        }
+        .btn-gold:hover {
+            background: var(--gold-dark);
+            color: #fff;
+        }
+
+        .btn-outline-gold {
+            background: transparent;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            font-weight: 500;
+            font-family: 'Jost', sans-serif;
+            padding: 0.6rem 1.5rem;
+            transition: all 0.3s;
+            border-radius: 0;
+        }
+        .btn-outline-gold:hover {
+            background: var(--gold);
+            color: var(--obsidian);
+        }
+
+        /* HOTEL CARDS */
+        .hotel-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+            overflow: hidden;
+            position: relative;
+        }
+        .hotel-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+            border-color: var(--gold);
+        }
+
+        .hotel-card-img {
+            height: 220px;
+            object-fit: cover;
+            width: 100%;
+            transition: transform 0.5s ease;
+        }
+        .hotel-card:hover .hotel-card-img {
+            transform: scale(1.04);
+        }
+
+        .hotel-card-source {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--obsidian);
+            color: var(--gold);
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            font-weight: 500;
+        }
+
+        .stars-gold { color: var(--gold); font-size: 0.7rem; }
+
+        .rating-badge {
+            background: var(--obsidian);
+            color: var(--gold);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            padding: 4px 10px;
+            display: inline-block;
+        }
+
+        .price-display {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            color: var(--obsidian);
+            line-height: 1;
+        }
+        .price-display .currency {
+            font-size: 0.9rem;
+            vertical-align: super;
+            color: var(--text-muted);
+        }
+
+        /* SECTION STYLES */
+        .section-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--gold);
+            font-weight: 500;
+        }
+
+        .divider-gold {
+            border: none;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--gold), transparent);
+            margin: 2rem 0;
+        }
+
+        /* ALERTS */
+        .alert { border-radius: 0; border: none; font-size: 0.9rem; }
+        .alert-success { background: #f0faf4; border-left: 3px solid #28a745; }
+        .alert-danger { background: #fef5f5; border-left: 3px solid #dc3545; }
+        .alert-warning { background: #fffbf0; border-left: 3px solid var(--gold); }
+        .alert-info { background: #f0f7ff; border-left: 3px solid #0dcaf0; }
+
+        /* FORM CONTROLS */
+        .form-control, .form-select {
+            border-radius: 0;
+            border-color: #ddd;
+            font-family: 'Jost', sans-serif;
+            font-size: 0.9rem;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(201,169,110,0.1);
+        }
+
+        /* FOOTER */
+        .footer-luxe {
+            background: var(--obsidian);
+            color: rgba(255,255,255,0.5);
+            padding: 4rem 0 2rem;
+        }
+        .footer-brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            color: var(--gold);
+            letter-spacing: 0.1em;
+        }
+        .footer-link {
+            color: rgba(255,255,255,0.5);
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: block;
+            margin-bottom: 0.5rem;
+            transition: color 0.2s;
+        }
+        .footer-link:hover { color: var(--gold); }
+
+        /* UTILITIES */
+        .bg-obsidian { background: var(--obsidian); }
+        .bg-mist { background: var(--mist); }
+        .text-gold { color: var(--gold) !important; }
+        .border-gold { border-color: var(--gold) !important; }
+
+        /* PAGE HEADER */
+        .page-header {
+            background: var(--obsidian);
+            padding: 4rem 0 3rem;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+        .page-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(201,169,110,0.1) 0%, transparent 60%);
+        }
+
+        /* Animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp 0.6s ease both; }
+        .fade-up-2 { animation: fadeUp 0.6s ease 0.1s both; }
+        .fade-up-3 { animation: fadeUp 0.6s ease 0.2s both; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--cream); }
+        ::-webkit-scrollbar-thumb { background: var(--gold); }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar-luxe d-flex align-items-center justify-content-between">
+    <a href="{% url 'home' %}" class="brand">Luxe<span>Stay</span></a>
+    <div class="d-flex align-items-center gap-2">
+        <a href="{% url 'home' %}" class="nav-link-luxe d-none d-md-inline">Home</a>
+        <a href="{% url 'search' %}" class="nav-link-luxe d-none d-md-inline">Hotels</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'my_bookings' %}" class="nav-link-luxe d-none d-md-inline">My Bookings</a>
+            <a href="{% url 'profile' %}" class="nav-link-luxe d-none d-md-inline">
+                <i class="bi bi-person-circle me-1"></i>{{ user.first_name }}
+            </a>
+            <a href="{% url 'logout' %}" class="btn-outline-gold ms-2">Sign Out</a>
+        {% else %}
+            <a href="{% url 'login' %}" class="nav-link-luxe">Sign In</a>
+            <a href="{% url 'register' %}" class="btn-gold ms-2">Join Free</a>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- MESSAGES -->
+{% if messages %}
+<div class="container-fluid px-0">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible mb-0" role="alert">
+        <div class="container">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- MAIN CONTENT -->
+{% block content %}{% endblock %}
+
+<!-- FOOTER -->
+<footer class="footer-luxe mt-5">
+    <div class="container">
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="footer-brand mb-3">LuxeStay</div>
+                <p style="font-size:0.85rem; line-height:1.8; max-width:280px;">
+                    Curating the world's finest hotels and resorts for discerning travellers. Every stay, an experience.
+                </p>
+                <div class="d-flex gap-3 mt-3">
+                    <a href="#" style="color:var(--gold); font-size:1.2rem;"><i class="bi bi-instagram"></i></a>
+                    <a href="#" style="color:var(--gold); font-size:1.2rem;"><i class="bi bi-twitter-x"></i></a>
+                    <a href="#" style="color:var(--gold); font-size:1.2rem;"><i class="bi bi-facebook"></i></a>
+                    <a href="#" style="color:var(--gold); font-size:1.2rem;"><i class="bi bi-pinterest"></i></a>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <p class="section-label mb-3">Explore</p>
+                <a href="{% url 'search' %}" class="footer-link">Find Hotels</a>
+                <a href="#" class="footer-link">Destinations</a>
+                <a href="#" class="footer-link">Offers</a>
+                <a href="#" class="footer-link">Luxury Collection</a>
+            </div>
+            <div class="col-md-2">
+                <p class="section-label mb-3">Account</p>
+                {% if user.is_authenticated %}
+                <a href="{% url 'profile' %}" class="footer-link">My Profile</a>
+                <a href="{% url 'my_bookings' %}" class="footer-link">My Bookings</a>
+                <a href="{% url 'logout' %}" class="footer-link">Sign Out</a>
+                {% else %}
+                <a href="{% url 'login' %}" class="footer-link">Sign In</a>
+                <a href="{% url 'register' %}" class="footer-link">Create Account</a>
+                {% endif %}
+            </div>
+            <div class="col-md-4">
+                <p class="section-label mb-3">Newsletter</p>
+                <p style="font-size:0.85rem; margin-bottom:1rem;">Exclusive offers and curated travel inspiration.</p>
+                <div class="d-flex gap-0">
+                    <input type="email" class="form-control" style="border-radius:0; border-color: rgba(255,255,255,0.2); background:rgba(255,255,255,0.05); color:#fff;" placeholder="your@email.com">
+                    <button class="btn-gold" style="white-space:nowrap;">Subscribe</button>
+                </div>
+            </div>
+        </div>
+        <hr style="border-color: rgba(255,255,255,0.1);">
+        <div class="d-flex flex-wrap justify-content-between align-items-center" style="font-size:0.75rem;">
+            <span>&copy; 2025 LuxeStay. All rights reserved.</span>
+            <div class="d-flex gap-3">
+                <a href="#" class="footer-link" style="display:inline;">Privacy Policy</a>
+                <a href="#" class="footer-link" style="display:inline;">Terms of Service</a>
+                <a href="#" class="footer-link" style="display:inline;">Cookie Policy</a>
+            </div>
+            <span style="color:var(--gold);">
+                <i class="bi bi-shield-check me-1"></i>Booking.com Partner
+            </span>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    // Initialize date pickers
+    if (document.querySelectorAll('.date-picker').length) {
+        flatpickr('.date-picker', {
+            minDate: 'today',
+            dateFormat: 'Y-m-d',
+        });
+    }
+
+    // Auto-dismiss alerts
+    setTimeout(() => {
+        document.querySelectorAll('.alert').forEach(a => {
+            const bsAlert = bootstrap.Alert.getOrCreateInstance(a);
+            bsAlert.close();
+        });
+    }, 5000);
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

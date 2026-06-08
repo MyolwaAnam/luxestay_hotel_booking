@@ -1,0 +1,157 @@
+{% extends 'base/base.html' %}
+{% block title %}Book {{ hotel.name }} — LuxeStay{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <p class="section-label mb-2">Complete Your Reservation</p>
+        <h1 style="font-size:2.2rem; color:#fff; margin-bottom:0.25rem;">{{ hotel.name }}</h1>
+        <small style="color:rgba(255,255,255,0.5);"><i class="bi bi-geo-alt me-1"></i>{{ hotel.city }}, {{ hotel.country }}</small>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row g-4 justify-content-center">
+
+        <!-- FORM -->
+        <div class="col-lg-7">
+            <div style="background:#fff; border:1px solid var(--border); padding:2rem;">
+                <p class="section-label mb-3">Guest Information</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="room_type" value="{{ room_type.id|default:'' }}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">First Name *</label>
+                            {{ form.guest_first_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Last Name *</label>
+                            {{ form.guest_last_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Email Address *</label>
+                            {{ form.guest_email }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Phone Number</label>
+                            {{ form.guest_phone }}
+                        </div>
+                    </div>
+
+                    <hr class="divider-gold">
+                    <p class="section-label mb-3">Stay Details</p>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Check-in *</label>
+                            {{ form.checkin_date }}
+                            {% if form.checkin_date.errors %}<div class="text-danger" style="font-size:0.8rem;">{{ form.checkin_date.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Check-out *</label>
+                            {{ form.checkout_date }}
+                            {% if form.checkout_date.errors %}<div class="text-danger" style="font-size:0.8rem;">{{ form.checkout_date.errors }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Guests</label>
+                            {{ form.num_guests }}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Rooms</label>
+                            {{ form.num_rooms }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Special Requests</label>
+                            {{ form.special_requests }}
+                        </div>
+                    </div>
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger mt-3">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <hr class="divider-gold">
+
+                    <!-- PAYMENT NOTE -->
+                    <div style="background:var(--mist); padding:1rem; margin-bottom:1.5rem; border-left:3px solid var(--gold);">
+                        <p style="font-size:0.85rem; margin:0; color:var(--charcoal);">
+                            <i class="bi bi-info-circle text-gold me-2"></i>
+                            <strong>Demo Mode:</strong> No payment required. In production, integrate Stripe for secure payment processing.
+                        </p>
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn-gold flex-grow-1" style="padding:0.9rem; font-size:0.85rem;">
+                            <i class="bi bi-check-circle me-1"></i>Confirm Reservation
+                        </button>
+                        <a href="{% url 'hotel_detail' hotel.slug %}" class="btn-outline-gold" style="padding:0.9rem 1.5rem; text-decoration:none; display:inline-flex; align-items:center;">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- SUMMARY -->
+        <div class="col-lg-4">
+            <div style="background:#fff; border:1px solid var(--border); padding:1.5rem; position:sticky; top:80px;">
+                <p class="section-label mb-3">Booking Summary</p>
+
+                <img src="{{ hotel.image_url }}" style="width:100%; height:150px; object-fit:cover; margin-bottom:1rem;" alt="{{ hotel.name }}" onerror="this.src='https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=600'">
+
+                <h5 style="font-family:'Cormorant Garamond',serif; font-size:1.3rem; margin-bottom:0.25rem;">{{ hotel.name }}</h5>
+                <small style="color:var(--text-muted);"><i class="bi bi-geo-alt me-1"></i>{{ hotel.city }}, {{ hotel.country }}</small>
+
+                {% if room_type %}
+                <div class="mt-2 py-2" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+                    <small style="color:var(--text-muted);">Room Type</small>
+                    <div style="font-size:0.95rem; font-weight:500;">{{ room_type.name }}</div>
+                </div>
+                {% endif %}
+
+                <hr class="divider-gold">
+
+                <div class="d-flex justify-content-between mb-2" style="font-size:0.85rem;">
+                    <span style="color:var(--text-muted);">Rate per night</span>
+                    <span>{{ hotel.currency }} {{ price_per_night|floatformat:2 }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2" style="font-size:0.85rem;">
+                    <span style="color:var(--text-muted);">Nights</span>
+                    <span id="nights-display">{{ nights }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2" style="font-size:0.85rem;">
+                    <span style="color:var(--text-muted);">Subtotal</span>
+                    <span id="subtotal-display">{{ hotel.currency }} {{ estimated_total|floatformat:2 }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2" style="font-size:0.85rem;">
+                    <span style="color:var(--text-muted);">Taxes & fees (12%)</span>
+                    <span id="tax-display">{{ hotel.currency }} {{ taxes|floatformat:2 }}</span>
+                </div>
+
+                <hr style="border-color:var(--gold); opacity:1;">
+
+                <div class="d-flex justify-content-between">
+                    <strong style="font-size:0.85rem; letter-spacing:0.05em;">TOTAL</strong>
+                    <div class="text-end">
+                        <div class="price-display" id="total-display">{{ hotel.currency }} {{ estimated_total|floatformat:2|add:taxes }}</div>
+                    </div>
+                </div>
+
+                <div class="mt-3 pt-3" style="border-top:1px solid var(--border); font-size:0.78rem; color:var(--text-muted);">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="bi bi-shield-lock text-gold"></i> Bank-level security
+                    </div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="bi bi-star text-gold"></i> Earn {{ estimated_total|floatformat:0|add:"0"|divisibleby:"10" }} loyalty points
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-envelope text-gold"></i> Confirmation sent by email
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,343 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ hotel.name }} — LuxeStay{% endblock %}
+
+{% block extra_css %}
+<style>
+.gallery-hero { height: 500px; position: relative; overflow: hidden; }
+.gallery-hero img { width:100%; height:100%; object-fit:cover; }
+.gallery-grid { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:4px; height:500px; }
+.gallery-grid img { width:100%; height:100%; object-fit:cover; cursor:pointer; transition:opacity 0.2s; }
+.gallery-grid img:hover { opacity:0.9; }
+
+.sticky-booking {
+    position: sticky;
+    top: 80px;
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+}
+
+.room-card {
+    border: 1px solid var(--border);
+    padding: 1.25rem;
+    transition: border-color 0.2s;
+}
+.room-card:hover { border-color: var(--gold); }
+
+.amenity-item {
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--charcoal);
+}
+.amenity-item i { color: var(--gold); }
+
+.review-card {
+    border: 1px solid var(--border);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.tab-luxe {
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+}
+.tab-luxe .nav-link {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 0.75rem 1.25rem;
+    transition: all 0.2s;
+}
+.tab-luxe .nav-link.active, .tab-luxe .nav-link:hover {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+    background: none;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- GALLERY -->
+<div class="d-flex" style="height:500px; gap:4px; background:var(--obsidian);">
+    <div style="flex:1.5; overflow:hidden;">
+        <img src="{{ hotel.image_url }}" style="width:100%; height:100%; object-fit:cover;" alt="{{ hotel.name }}" onerror="this.src='https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1200'">
+    </div>
+    {% if gallery %}
+    <div class="gallery-grid" style="flex:1;">
+        {% for img in gallery|slice:":4" %}
+        <img src="{{ img.url }}" alt="{{ hotel.name }}" onerror="this.src='https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=600'">
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<div class="container py-4">
+    <div class="row g-4">
+
+        <!-- MAIN CONTENT -->
+        <div class="col-lg-8">
+
+            <!-- Hotel header -->
+            <div class="mb-3">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <div class="stars-gold">{% for _ in hotel.star_range %}<i class="bi bi-star-fill"></i>{% endfor %}</div>
+                    {% if hotel.source == 'booking_com' %}
+                    <span style="background:var(--obsidian); color:var(--gold); font-size:0.65rem; letter-spacing:0.1em; text-transform:uppercase; padding:2px 8px;">
+                        <i class="bi bi-bookmark-fill me-1"></i>Booking.com Partner
+                    </span>
+                    {% endif %}
+                </div>
+                <h1 style="font-size:2.8rem; margin-bottom:0.25rem;">{{ hotel.name }}</h1>
+                <p style="color:var(--text-muted); font-size:0.9rem;">
+                    <i class="bi bi-geo-alt me-1"></i>{{ hotel.address }}, {{ hotel.city }}, {{ hotel.country }}
+                </p>
+                <div class="d-flex align-items-center gap-3 mt-2">
+                    <div class="rating-badge" style="font-size:1.3rem; padding:6px 12px;">{{ hotel.rating }}</div>
+                    <div>
+                        <div style="font-family:'Cormorant Garamond',serif; font-size:1.1rem;">{{ hotel.rating_label }}</div>
+                        <small style="color:var(--text-muted);">{{ hotel.review_count }} verified reviews</small>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="divider-gold">
+
+            <!-- TABS -->
+            <ul class="nav tab-luxe" id="hotelTabs">
+                <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#overview">Overview</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#rooms">Rooms</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#amenities">Amenities</a></li>
+                <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#reviews">Reviews</a></li>
+            </ul>
+
+            <div class="tab-content">
+
+                <!-- OVERVIEW -->
+                <div class="tab-pane fade show active" id="overview">
+                    <p style="font-size:1rem; line-height:1.9; color:#444;">{{ hotel.description }}</p>
+                    {% if hotel.amenities.all %}
+                    <div class="mt-3">
+                        <p class="section-label mb-3">Top Amenities</p>
+                        <div class="row g-2">
+                            {% for amenity in hotel.amenities.all|slice:":8" %}
+                            <div class="col-md-6">
+                                <div class="amenity-item">
+                                    <i class="bi {{ amenity.icon }}"></i>
+                                    {{ amenity.name }}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- ROOMS -->
+                <div class="tab-pane fade" id="rooms">
+                    {% if rooms %}
+                    {% for room in rooms %}
+                    <div class="room-card mb-3">
+                        <div class="row g-3 align-items-center">
+                            {% if room.img_url %}
+                            <div class="col-md-3">
+                                <img src="{{ room.img_url }}" style="width:100%; height:100px; object-fit:cover;" alt="{{ room.name }}" onerror="this.src='https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400'">
+                            </div>
+                            {% endif %}
+                            <div class="col-md-{{ room.img_url|yesno:'6,9' }}">
+                                <h6 style="font-family:'Cormorant Garamond',serif; font-size:1.2rem; margin-bottom:0.25rem;">{{ room.name }}</h6>
+                                <div style="font-size:0.82rem; color:var(--text-muted);">
+                                    <i class="bi bi-people me-1"></i>Up to {{ room.max_guests }} guests &nbsp;·&nbsp;
+                                    <i class="bi bi-moon me-1"></i>{{ room.bed_type }}
+                                    {% if room.size_sqm %}&nbsp;·&nbsp;<i class="bi bi-aspect-ratio me-1"></i>{{ room.size_sqm }}m²{% endif %}
+                                </div>
+                                {% if room.description %}
+                                <p style="font-size:0.82rem; color:#555; margin-top:0.5rem; margin-bottom:0;">{{ room.description|truncatechars:100 }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3 text-end">
+                                <div class="price-display">{{ hotel.currency }} {{ room.price_per_night|floatformat:0 }}</div>
+                                <small style="color:var(--text-muted);">per night</small>
+                                <div class="mt-2">
+                                    <a href="{% url 'create_booking' hotel.slug %}?room_type={{ room.id }}&checkin={{ checkin }}&checkout={{ checkout }}&guests={{ guests }}" class="btn-gold w-100">Select Room</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-door-open" style="font-size:2rem; color:var(--gold); opacity:0.5;"></i>
+                        <p style="color:var(--text-muted); margin-top:0.5rem;">
+                            Room details available on Booking.com
+                        </p>
+                        {% if booking_com_url %}
+                        <a href="{{ booking_com_url }}" target="_blank" class="btn-gold">
+                            View Rooms on Booking.com <i class="bi bi-box-arrow-up-right ms-1"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- AMENITIES -->
+                <div class="tab-pane fade" id="amenities">
+                    {% if hotel.amenities.all %}
+                    <div class="row g-2">
+                        {% for amenity in hotel.amenities.all %}
+                        <div class="col-md-4">
+                            <div class="amenity-item">
+                                <i class="bi {{ amenity.icon }} text-gold"></i>
+                                {{ amenity.name }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="row g-2">
+                        {% for item in "WiFi,Pool,Spa,Restaurant,Bar,Gym,Parking,Room Service,Concierge,Business Center,Airport Shuttle,Pet Friendly"|split:"," %}
+                        <div class="col-md-4">
+                            <div class="amenity-item">
+                                <i class="bi bi-check-circle text-gold"></i>
+                                {{ item }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- REVIEWS -->
+                <div class="tab-pane fade" id="reviews">
+                    {% if user.is_authenticated and review_form and not user_review %}
+                    <div class="mb-4 p-3" style="background:var(--mist); border: 1px solid var(--border);">
+                        <p class="section-label mb-3">Leave a Review</p>
+                        <form method="post" action="{% url 'submit_review' hotel.slug %}">
+                            {% csrf_token %}
+                            <div class="row g-2">
+                                <div class="col-md-3">
+                                    {{ review_form.rating.label_tag }}
+                                    {{ review_form.rating }}
+                                </div>
+                                <div class="col-md-9">
+                                    {{ review_form.title.label_tag }}
+                                    {{ review_form.title }}
+                                </div>
+                                <div class="col-12">{{ review_form.body }}</div>
+                                <div class="col-md-6">{{ review_form.pros }}</div>
+                                <div class="col-md-6">{{ review_form.cons }}</div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn-gold">Submit Review</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    {% endif %}
+
+                    {% for review in reviews %}
+                    <div class="review-card">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <strong style="font-size:0.95rem;">{{ review.user.full_name }}</strong>
+                                <div style="font-size:0.75rem; color:var(--text-muted);">{{ review.created_at|date:"F Y" }}</div>
+                            </div>
+                            <div class="rating-badge" style="font-size:0.9rem; padding:3px 8px;">{{ review.rating }}</div>
+                        </div>
+                        <h6 style="font-family:'Cormorant Garamond',serif;">{{ review.title }}</h6>
+                        <p style="font-size:0.85rem; line-height:1.7; color:#555;">{{ review.body }}</p>
+                        {% if review.pros %}
+                        <div class="d-flex gap-3">
+                            <small><i class="bi bi-hand-thumbs-up text-success me-1"></i>{{ review.pros }}</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <p style="color:var(--text-muted); text-align:center; padding:2rem 0;">No reviews yet. Be the first to review!</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- BOOKING SIDEBAR -->
+        <div class="col-lg-4">
+            <div class="sticky-booking">
+                <p class="section-label mb-3">Book Your Stay</p>
+                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                    <div>
+                        <div class="price-display">{{ hotel.currency }} {{ hotel.base_price|floatformat:0 }}</div>
+                        <small style="color:var(--text-muted);">per night</small>
+                    </div>
+                    <div class="rating-badge">{{ hotel.rating }}</div>
+                </div>
+
+                <form action="{% url 'create_booking' hotel.slug %}" method="get">
+                    <div class="mb-2">
+                        <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Check-in</label>
+                        <input type="date" name="checkin" class="form-control" value="{{ checkin }}" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Check-out</label>
+                        <input type="date" name="checkout" class="form-control" value="{{ checkout }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Guests</label>
+                        <select name="guests" class="form-control">
+                            {% for i in "123456" %}
+                            <option value="{{ forloop.counter }}" {% if forloop.counter == guests %}selected{% endif %}>{{ forloop.counter }} Guest{{ forloop.counter|pluralize }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-gold w-100" style="padding:0.85rem; font-size:0.85rem;">Reserve Now</button>
+                </form>
+
+                {% if booking_com_url %}
+                <div class="text-center mt-2">
+                    <small style="color:var(--text-muted);">or</small>
+                </div>
+                <a href="{{ booking_com_url }}" target="_blank" class="btn-outline-gold w-100 mt-2 text-center" style="display:block; padding:0.6rem; text-decoration:none;">
+                    <i class="bi bi-bookmark me-1"></i>Book on Booking.com
+                </a>
+                {% endif %}
+
+                <hr class="divider-gold">
+                <div style="font-size:0.8rem; color:var(--text-muted);">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-shield-check text-gold"></i>
+                        <span>Secure, encrypted booking</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-arrow-counterclockwise text-gold"></i>
+                        <span>Free cancellation on most rates</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-star text-gold"></i>
+                        <span>Earn loyalty points on this booking</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Activate tabs from hash
+const hash = window.location.hash;
+if (hash) {
+    const tab = document.querySelector(`[href="${hash}"]`);
+    if (tab) new bootstrap.Tab(tab).show();
+}
+</script>
+{% endblock %}

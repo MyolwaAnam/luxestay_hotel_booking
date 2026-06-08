@@ -1,0 +1,57 @@
+{% extends 'base/base.html' %}
+{% block title %}My Profile — LuxeStay{% endblock %}
+{% block content %}
+<div class="page-header"><div class="container">
+    <p class="section-label mb-2">Account</p>
+    <h1 style="font-size:2.5rem; color:#fff;">{{ user.full_name }}</h1>
+    <div class="d-flex align-items-center gap-3 mt-2">
+        <span style="color:var(--gold); font-size:0.85rem;"><i class="bi bi-star-fill me-1"></i>{{ user.loyalty_points }} Loyalty Points</span>
+        <span style="color:rgba(255,255,255,0.5);">Member since {{ user.date_joined|date:"F Y" }}</span>
+    </div>
+</div></div>
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div style="background:#fff; border:1px solid var(--border); padding:2rem;">
+                <p class="section-label mb-3">Edit Profile</p>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                        <div class="col-md-6">
+                            <label class="form-label" style="font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<div class="text-danger" style="font-size:0.8rem;">{{ field.errors }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn-gold mt-3" style="padding:0.7rem 2rem;">Save Changes</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div style="background:#fff; border:1px solid var(--border); padding:1.5rem; margin-bottom:1rem;">
+                <p class="section-label mb-3">Recent Bookings</p>
+                {% for bk in recent_bookings %}
+                <div class="d-flex justify-content-between align-items-center py-2" style="border-bottom:1px solid var(--border);">
+                    <div>
+                        <div style="font-size:0.9rem; font-weight:500;">{{ bk.hotel.name }}</div>
+                        <small style="color:var(--text-muted);">#{{ bk.booking_ref }} · {{ bk.checkin_date|date:"d M Y" }}</small>
+                    </div>
+                    <span class="badge bg-{{ bk.status_color }}" style="border-radius:0; font-size:0.65rem; text-transform:uppercase; letter-spacing:0.1em;">{{ bk.get_status_display }}</span>
+                </div>
+                {% empty %}
+                <p style="color:var(--text-muted); font-size:0.85rem; text-align:center; padding:1rem 0;">No bookings yet</p>
+                {% endfor %}
+                <a href="{% url 'my_bookings' %}" class="btn-outline-gold w-100 mt-3 text-center" style="display:block; padding:0.6rem; text-decoration:none; font-size:0.75rem;">View All Bookings</a>
+            </div>
+            <div style="background:var(--obsidian); padding:1.5rem; text-align:center;">
+                <i class="bi bi-star-fill text-gold" style="font-size:2rem;"></i>
+                <div style="font-family:'Cormorant Garamond',serif; font-size:2.5rem; color:var(--gold); margin:0.5rem 0;">{{ user.loyalty_points }}</div>
+                <div style="color:rgba(255,255,255,0.6); font-size:0.8rem; letter-spacing:0.1em; text-transform:uppercase;">Loyalty Points</div>
+                <div style="font-size:0.75rem; color:rgba(255,255,255,0.4); margin-top:0.5rem;">Earn 1 point per $10 spent</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

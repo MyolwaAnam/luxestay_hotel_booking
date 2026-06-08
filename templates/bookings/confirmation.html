@@ -1,0 +1,56 @@
+{% extends 'base/base.html' %}
+{% block title %}Booking Confirmed — LuxeStay{% endblock %}
+{% block content %}
+<div style="background: var(--obsidian); min-height: 40vh; display:flex; align-items:center; justify-content:center; text-align:center; padding:4rem 1rem;">
+    <div>
+        <div style="width:80px; height:80px; border:2px solid var(--gold); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 1.5rem; font-size:2rem; color:var(--gold);">
+            <i class="bi bi-check-lg"></i>
+        </div>
+        <p class="section-label">Reservation Confirmed</p>
+        <h1 style="font-size:3rem; color:#fff; margin-bottom:0.5rem;">You're all set!</h1>
+        <p style="color:rgba(255,255,255,0.5);">Booking reference: <strong style="color:var(--gold);">#{{ booking.booking_ref }}</strong></p>
+    </div>
+</div>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div style="background:#fff; border:1px solid var(--border); padding:2rem;">
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        <small style="color:var(--text-muted); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em;">Hotel</small>
+                        <div style="font-family:'Cormorant Garamond',serif; font-size:1.1rem;">{{ booking.hotel.name }}</div>
+                    </div>
+                    <div class="col-6">
+                        <small style="color:var(--text-muted); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em;">Guest</small>
+                        <div>{{ booking.guest_full_name }}</div>
+                    </div>
+                    <div class="col-6">
+                        <small style="color:var(--text-muted); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em;">Check-in</small>
+                        <div>{{ booking.checkin_date|date:"D, d M Y" }}</div>
+                    </div>
+                    <div class="col-6">
+                        <small style="color:var(--text-muted); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em;">Check-out</small>
+                        <div>{{ booking.checkout_date|date:"D, d M Y" }}</div>
+                    </div>
+                    <div class="col-6">
+                        <small style="color:var(--text-muted); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em;">Duration</small>
+                        <div>{{ booking.total_nights }} night{{ booking.total_nights|pluralize }}</div>
+                    </div>
+                    <div class="col-6">
+                        <small style="color:var(--text-muted); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em;">Total</small>
+                        <div style="font-family:'Cormorant Garamond',serif; font-size:1.2rem; color:var(--gold);">{{ booking.currency }} {{ booking.total_amount|floatformat:2 }}</div>
+                    </div>
+                </div>
+                <div style="background:var(--mist); padding:1rem; text-align:center; margin-bottom:1.5rem;">
+                    <i class="bi bi-envelope text-gold me-2"></i>
+                    A confirmation has been sent to <strong>{{ booking.guest_email }}</strong>
+                </div>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'my_bookings' %}" class="btn-gold flex-grow-1 text-center" style="padding:0.85rem; text-decoration:none;">View My Bookings</a>
+                    <a href="{% url 'home' %}" class="btn-outline-gold flex-grow-1 text-center" style="padding:0.85rem; text-decoration:none;">Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

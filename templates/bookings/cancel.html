@@ -1,0 +1,22 @@
+{% extends 'base/base.html' %}
+{% block title %}Cancel Booking — LuxeStay{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center"><div class="col-lg-5">
+        <div style="background:#fff; border:1px solid var(--border); padding:2rem; text-align:center;">
+            <i class="bi bi-exclamation-triangle" style="font-size:3rem; color:#dc3545;"></i>
+            <h3 style="font-family:'Cormorant Garamond',serif; margin:1rem 0 0.5rem;">Cancel this booking?</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">{{ booking.hotel.name }} · #{{ booking.booking_ref }}</p>
+            <p style="font-size:0.85rem; margin-bottom:1.5rem;">{{ booking.checkin_date|date:"d M Y" }} → {{ booking.checkout_date|date:"d M Y" }}</p>
+            <form method="post">
+                {% csrf_token %}
+                <textarea name="reason" class="form-control mb-3" rows="3" placeholder="Reason for cancellation (optional)"></textarea>
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn-gold flex-grow-1" style="background:#dc3545;">Yes, Cancel</button>
+                    <a href="{% url 'booking_detail' booking.booking_ref %}" class="btn-outline-gold flex-grow-1 text-center" style="padding:0.6rem; text-decoration:none;">Keep Booking</a>
+                </div>
+            </form>
+        </div>
+    </div></div>
+</div>
+{% endblock %}
